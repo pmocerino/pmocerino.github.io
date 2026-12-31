@@ -1,0 +1,295 @@
+---
+import { getCollection } from "astro:content";
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import { topics as allTopics } from "../../data/topics";
+
+const topics = [
+  "All",
+  ...allTopics.map((topic) => topic.title),
+];
+
+const projects = (
+  await getCollection("projects", ({ data }) => !data.draft)
+).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+
+<BaseLayout
+  title="Projects — Pasquale"
+  description="Projects and experiments in AI security, LLM inference and trustworthy artificial intelligence."
+>
+  <header class="page-header container">
+
+    <a
+      href="/"
+      class="back-button"
+      aria-label="Back to homepage"
+      title="Back to homepage"
+    >
+      ←
+    </a>
+
+    <span class="eyebrow">
+      Building & experimenting
+    </span>
+
+    <h1>Projects</h1>
+
+    <p class="intro">
+      Engineering projects and experiments exploring
+      the security, performance and reliability of modern AI systems.
+    </p>
+
+  </header>
+
+  <section class="projects-section container">
+
+    <nav class="topic-filters" aria-label="Filter projects by topic">
+      {topics.map((topic) => (
+        <a
+          href={
+            topic === "All"
+              ? "/projects"
+              : `/projects?topic=${encodeURIComponent(topic)}`
+          }
+          class:list={[
+            "topic-filter",
+            { active: topic === "All" },
+          ]}
+          aria-current={topic === "All" ? "page" : undefined}
+          data-topic={topic}
+        >
+          {topic}
+        </a>
+      ))}
+    </nav>
+
+    <div class="projects-list">
+
+      {projects.map((project) => (
+        <div
+          class="project-item"
+          data-topic={project.data.topic}
+        >
+          <ProjectCard
+            title={project.data.title}
+            description={project.data.description}
+            category={project.data.category}
+            status={project.data.status}
+            href={`/projects/${project.id}/`}
+          />
+        </div>
+      ))}
+
+    </div>
+
+    <p class="empty" hidden>
+      No projects found for this topic yet.
+    </p>
+
+  </section>
+</BaseLayout>
+
+<script>
+  function getSelectedTopic(): string {
+    const filters = document.querySelectorAll<HTMLAnchorElement>(
+      ".topic-filter"
+    );
+
+    const availableTopics = [...filters]
+      .map((filter) => filter.dataset.topic)
+      .filter((topic): topic is string => Boolean(topic));
+
+    const requestedTopic = new URLSearchParams(
+      window.location.search
+    ).get("topic");
+
+    return requestedTopic && availableTopics.includes(requestedTopic)
+      ? requestedTopic
+      : "All";
+  }
+
+  function filterProjects(topic: string) {
+    const filters = document.querySelectorAll<HTMLAnchorElement>(
+      ".topic-filter"
+    );
+
+    const items = document.querySelectorAll<HTMLElement>(
+      ".project-item"
+    );
+
+    const emptyMessage = document.querySelector<HTMLElement>(
+      ".empty"
+    );
+
+    let visibleCount = 0;
+
+    items.forEach((item) => {
+      const visible =
+        topic === "All" || item.dataset.topic === topic;
+
+      item.hidden = !visible;
+
+      if (visible) visibleCount++;
+    });
+
+    filters.forEach((filter) => {
+      const active = filter.dataset.topic === topic;
+
+      filter.classList.toggle("active", active);
+
+      if (active) {
+        filter.setAttribute("aria-current", "page");
+      } else {
+        filter.removeAttribute("aria-current");
+      }
+    });
+
+    if (emptyMessage) {
+      emptyMessage.hidden = visibleCount > 0;
+    }
+  }
+
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+
+    if (!(target instanceof Element)) return;
+
+    const filter = target.closest<HTMLAnchorElement>(".topic-filter");
+
+    if (!filter) return;
+
+    event.preventDefault();
+
+    const topic = filter.dataset.topic ?? "All";
+
+    const url = new URL(window.location.href);
+
+    if (topic === "All") {
+      url.searchParams.delete("topic");
+    } else {
+      url.searchParams.set("topic", topic);
+    }
+
+    if (url.href !== window.location.href) {
+      window.history.pushState({ topic }, "", url);
+    }
+
+    filterProjects(topic);
+  });
+
+  window.addEventListener("popstate", () => {
+    filterProjects(getSelectedTopic());
+  });
+
+  filterProjects(getSelectedTopic());
+</script>
+
+<style>
+  .page-header {
+    position: relative;
+    padding-top: 110px;
+    padding-bottom: 100px;
+  }
+
+  .back-button {
+    position: absolute;
+    top: 35px;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 30px;
+    line-height: 1;
+    text-decoration: none;
+    transition: color 180ms ease, transform 180ms ease;
+  }
+
+  .back-button:hover {
+    color: var(--text);
+    transform: translateX(-4px);
+  }
+
+  .eyebrow {
+    display: block;
+    margin-bottom: 30px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+
+  h1 {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: clamp(70px, 10vw, 140px);
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -0.055em;
+  }
+
+  .intro {
+    max-width: 650px;
+    margin-top: 50px;
+    font-size: 20px;
+    color: var(--muted);
+  }
+
+  .projects-section {
+    padding-bottom: 140px;
+  }
+
+  .topic-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 45px;
+  }
+
+  .topic-filter {
+    padding: 9px 15px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: none;
+    transition: background 180ms ease, color 180ms ease;
+  }
+
+  .topic-filter:hover,
+  .topic-filter.active {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .project-item[hidden],
+  .empty[hidden] {
+    display: none;
+  }
+
+  .empty {
+    padding: 30px 0;
+    color: var(--muted);
+  }
+
+  @media (max-width: 600px) {
+    .page-header {
+      padding-top: 70px;
+      padding-bottom: 65px;
+    }
+
+    .back-button {
+      top: 15px;
+      font-size: 26px;
+    }
+
+    .topic-filters {
+      gap: 8px;
+      margin-bottom: 30px;
+    }
+  }
+</style>

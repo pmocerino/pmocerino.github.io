@@ -1,0 +1,414 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import SectionHeader from "../components/SectionHeader.astro";
+import ArticleCard from "../components/ArticleCard.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import Topic from "../components/Topic.astro";
+
+import { topics } from "../data/topics";
+import { getLatest, formatDate } from "../lib/content";
+
+const writing = await getLatest("writing");
+const research = await getLatest("research");
+const projects = await getLatest("projects");
+---
+
+<BaseLayout
+  title="Home"
+  description="Independent writing, research and experiments on AI security, responsible AI and technology for social good."
+>
+  <Header />
+
+  <main>
+    <Hero />
+
+    <!-- Latest writing -->
+    {writing.length > 0 && (
+      <section class="content-section container">
+        <SectionHeader
+          title="Latest writing"
+          href="/writing"
+          linkText="All writing"
+        />
+
+        <div class="articles-list">
+          {writing.slice(0, 3).map((article, index) => (
+            <div
+              class="reveal-item"
+              style={`--delay: ${index * 100}ms`}
+            >
+              <ArticleCard
+                category={article.data.category}
+                date={formatDate(article.data.date)}
+                title={article.data.title}
+                description={article.data.description}
+                href={`/writing/${article.id}/`}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Latest research -->
+    {research.length > 0 && (
+      <section class="content-section container">
+        <SectionHeader
+          title="Latest research"
+          href="/research"
+          linkText="All research"
+        />
+
+        <div class="articles-list">
+          {research.slice(0, 3).map((item, index) => (
+            <div
+              class="reveal-item"
+              style={`--delay: ${index * 100}ms`}
+            >
+              <ArticleCard
+                category={item.data.category}
+                date={formatDate(item.data.date)}
+                title={item.data.title}
+                description={item.data.description}
+                href={`/research/${item.id}/`}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Selected projects -->
+    {projects.length > 0 && (
+      <section class="content-section container">
+        <SectionHeader
+          title="Selected projects"
+          href="/projects"
+          linkText="All projects"
+        />
+
+        <div class="projects-grid">
+          {projects.slice(0, 4).map((project, index) => (
+            <div
+              class="project-wrapper reveal-item"
+              style={`--delay: ${index * 120}ms`}
+            >
+              <ProjectCard
+                title={project.data.title}
+                description={project.data.description}
+                category={project.data.category}
+                status={project.data.status}
+                href={`/projects/${project.id}/`}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Areas of interest -->
+    {topics.length > 0 && (
+      <section class="content-section container interests-section">
+
+        <SectionHeader title="Areas of interest" />
+
+        <div class="interests-grid">
+
+          {topics.map((topic, index) => (
+            <a
+              class="interest-item reveal-item"
+              style={`--delay: ${index * 80}ms`}
+            >
+
+              <span class="interest-number">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+
+              <div class="interest-content">
+                <h3>{topic.title}</h3>
+                <p>{topic.description}</p>
+              </div>
+
+              <span class="interest-arrow">↗</span>
+
+            </a>
+          ))}
+
+        </div>
+
+      </section>
+    )}
+  </main>
+
+  <footer class="site-footer container">
+    <p>Exploring safer, more useful AI.</p>
+    <a href="/about">About this work <span>→</span></a>
+  </footer>
+</BaseLayout>
+
+<script>
+  const main = document.querySelector("main");
+  const sections = document.querySelectorAll(".content-section");
+
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  if (main && !prefersReducedMotion) {
+    main.classList.add("scroll-animations-ready");
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.12,
+        rootMargin: "0px 0px -50px 0px",
+      }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+  } else {
+    sections.forEach((section) => section.classList.add("is-visible"));
+  }
+</script>
+
+<style>
+  .content-section {
+    position: relative;
+    margin-bottom: 150px;
+  }
+
+  .content-section:not(:first-child)::before {
+    content: "";
+    position: absolute;
+    top: -75px;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+    opacity: 0.8;
+  }
+
+  .articles-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .project-wrapper,
+  .topic-wrapper {
+    min-width: 0;
+    transition: transform 250ms ease;
+  }
+
+  .project-wrapper:hover {
+    transform: translateY(-5px);
+  }
+
+  /* Areas of interest */
+
+  .interests-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 55px;
+  }
+
+  .interest-item {
+    display: grid;
+    grid-template-columns: 35px 1fr 20px;
+    align-items: start;
+    gap: 18px;
+
+    padding: 28px 0;
+
+    border-top: 1px solid var(--border);
+
+    color: var(--text);
+    text-decoration: none;
+
+    transition: opacity 200ms ease;
+  }
+
+  .interest-number {
+    padding-top: 5px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: monospace;
+  }
+
+  .interest-content h3 {
+    margin: 0 0 9px;
+
+    font-family: Georgia, serif;
+    font-size: 23px;
+    font-weight: 400;
+    letter-spacing: -0.035em;
+
+    transition: color 200ms ease;
+  }
+
+  .interest-content p {
+    margin: 0;
+    max-width: 340px;
+
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .interest-arrow {
+    padding-top: 3px;
+
+    color: var(--muted);
+    font-size: 17px;
+
+    opacity: 0;
+    transform: translate(-4px, 4px);
+
+    transition:
+      opacity 200ms ease,
+      transform 200ms ease;
+  }
+
+  .interest-item:hover .interest-arrow {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+
+  .interest-item:hover h3 {
+    color: var(--accent);
+  }
+
+  @media (max-width: 800px) {
+    .interests-grid {
+      grid-template-columns: 1fr;
+      column-gap: 0;
+    }
+
+    .interest-item {
+      padding: 23px 0;
+    }
+
+    .interest-arrow {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .site-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding-top: 30px;
+    padding-bottom: 45px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .site-footer p {
+    margin: 0;
+  }
+
+  .site-footer a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    text-decoration: none;
+    transition: gap 180ms ease;
+  }
+
+  .site-footer a:hover {
+    gap: 15px;
+  }
+
+  /* Scroll reveal */
+
+  .scroll-animations-ready .content-section {
+    opacity: 0;
+    transform: translateY(35px);
+    transition:
+      opacity 800ms ease,
+      transform 800ms cubic-bezier(0.2, 0.65, 0.3, 1);
+  }
+
+  .scroll-animations-ready .content-section.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .scroll-animations-ready .reveal-item {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 650ms ease,
+      transform 650ms ease;
+    transition-delay: var(--delay, 0ms);
+  }
+
+  .scroll-animations-ready
+    .content-section.is-visible
+    .reveal-item {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 800px) {
+    .content-section {
+      margin-bottom: 110px;
+    }
+
+    .content-section:not(:first-child)::before {
+      top: -55px;
+    }
+
+    .projects-grid,
+    .topics-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .content-section {
+      margin-bottom: 90px;
+    }
+
+    .content-section:not(:first-child)::before {
+      top: -45px;
+    }
+
+    .site-footer {
+      align-items: flex-start;
+      flex-direction: column;
+      padding-bottom: 35px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .content-section,
+    .reveal-item,
+    .project-wrapper,
+    .topic-wrapper {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+</style>

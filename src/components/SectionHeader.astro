@@ -1,0 +1,64 @@
+---
+interface Props {
+  title: string;
+  link?: string;
+  linkText?: string;
+}
+
+const {
+  title,
+  link,
+  linkText = "View all"
+} = Astro.props;
+---
+
+<header class="section-header">
+
+  <h2>{title}</h2>
+
+  {
+    link && (
+      <a href={link}>
+        {linkText}
+        <span>→</span>
+      </a>
+    )
+  }
+
+</header>
+
+<style>
+
+.section-header {
+  padding-top: 28px;
+  margin-bottom: 55px;
+
+  border-top: 1px solid var(--border);
+
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+h2 {
+  margin: 0;
+
+  font-family: Georgia, serif;
+  font-size: clamp(38px, 5vw, 64px);
+  font-weight: 400;
+
+  letter-spacing: -0.04em;
+}
+
+a {
+  display: flex;
+  gap: 10px;
+
+  font-size: 14px;
+
+  padding-bottom: 3px;
+
+  border-bottom: 1px solid var(--text);
+}
+
+</style>

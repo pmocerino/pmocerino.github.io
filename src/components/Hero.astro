@@ -1,0 +1,295 @@
+<section class="hero container">
+
+  <div class="hero-content">
+    <span class="eyebrow">Independent research</span>
+
+    <h1>
+      <span id="title-line-1">Protecting the technology</span>
+      <span id="title-line-2">shaping our future.</span>
+      <span class="typing-cursor" aria-hidden="true"></span>
+    </h1>
+
+    <div class="description">
+      <p>
+        Writing, research and experiments at the intersection of artificial
+        intelligence, cybersecurity and social impact.
+      </p>
+
+      <a href="/about">
+        About this work <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const line1 = document.querySelector<HTMLElement>("#title-line-1");
+  const line2 = document.querySelector<HTMLElement>("#title-line-2");
+  const hero = document.querySelector<HTMLElement>(".hero");
+
+  if (line1 && line2 && hero) {
+    const firstText = "Protecting the technology";
+    const secondText = "shaping our future.";
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (!reducedMotion) {
+      line1.textContent = "";
+      line2.textContent = "";
+
+      hero.classList.add("is-typing");
+
+      let index = 0;
+
+      const typeLine = (
+        element: HTMLElement,
+        text: string,
+        callback: () => void
+      ) => {
+        const interval = window.setInterval(() => {
+          element.textContent += text[index];
+          index++;
+
+          if (index >= text.length) {
+            window.clearInterval(interval);
+            index = 0;
+            callback();
+          }
+        }, 65);
+      };
+
+      typeLine(line1, firstText, () => {
+        window.setTimeout(() => {
+          typeLine(line2, secondText, () => {
+            hero.classList.remove("is-typing");
+            hero.classList.add("is-loaded");
+          });
+        }, 180);
+      });
+    } else {
+      hero.classList.add("is-loaded");
+    }
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 650px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding-top: 80px;
+    padding-bottom: 110px;
+  }
+  
+  /* Hero content */
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    width: 68%;
+    max-width: 850px;
+  }
+
+  .eyebrow {
+    display: block;
+    margin-bottom: 32px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: clamp(46px, 5.5vw, 70px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.05em;
+  }
+
+  h1 span:not(.typing-cursor) {
+    display: block;
+  }
+
+  /* Typing cursor */
+
+  .typing-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 0.82em;
+    margin-left: 8px;
+    background: var(--text);
+    vertical-align: baseline;
+    opacity: 0;
+  }
+
+  .is-typing .typing-cursor {
+    opacity: 1;
+    animation: blink 0.8s steps(2, start) infinite;
+  }
+
+  /* Description */
+
+  .description {
+    max-width: 480px;
+    margin-top: 42px;
+    opacity: 0;
+    transform: translateY(15px);
+    transition:
+      opacity 800ms ease,
+      transform 800ms ease;
+  }
+
+  .is-loaded .description {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 150ms;
+  }
+
+  .description p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 19px;
+    line-height: 1.65;
+  }
+
+  .description a {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 30px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--text);
+    color: var(--text);
+    font-size: 14px;
+    text-decoration: none;
+    transition: gap 180ms ease;
+  }
+
+  .description a:hover {
+    gap: 18px;
+  }
+
+  /* Animations */
+
+  @keyframes blink {
+    to {
+      visibility: hidden;
+    }
+  }
+
+  @keyframes image-appear {
+    from {
+      opacity: 0;
+      transform: scale(1.035);
+    }
+
+    to {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+  }
+
+  /* Tablet */
+
+  @media (max-width: 900px) {
+    .hero {
+      min-height: 590px;
+    }
+
+    .hero-image {
+      width: 80%;
+      right: 0;
+    }
+
+    .hero-content {
+      width: 80%;
+    }
+
+    h1 {
+      font-size: clamp(52px, 8vw, 76px);
+    }
+  }
+
+  /* Mobile */
+
+  @media (max-width: 600px) {
+    .hero {
+      min-height: 600px;
+      align-items: flex-start;
+      padding-top: 65px;
+      padding-bottom: 100px;
+    }
+
+    .hero-image {
+      top: 80px;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      opacity: 0.65;
+    }
+
+    .hero-image::after {
+      background:
+        linear-gradient(
+          90deg,
+          var(--bg) 0%,
+          color-mix(in srgb, var(--bg) 45%, transparent) 65%,
+          transparent 100%
+        ),
+        linear-gradient(
+          0deg,
+          var(--bg) 0%,
+          transparent 35%,
+          var(--bg) 100%
+        );
+    }
+
+    .hero-content {
+      width: 100%;
+    }
+
+    .eyebrow {
+      margin-bottom: 25px;
+      font-size: 11px;
+    }
+
+    h1 {
+      font-size: clamp(45px, 10vw, 64px);
+      line-height: 1.03;
+    }
+
+    .description {
+      max-width: 400px;
+      margin-top: 32px;
+    }
+
+    .description p {
+      font-size: 17px;
+    }
+  }
+
+  /* Accessibility */
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-image img {
+      opacity: 0.9;
+      animation: none;
+    }
+
+    .description {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+
+    .typing-cursor {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,79 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  href?: string;
+}
+
+const {
+  title,
+  description,
+  href = "#"
+} = Astro.props;
+---
+
+<a href={href} class="topic">
+
+  <div>
+
+    <h3>
+      {title}
+    </h3>
+
+    <p>
+      {description}
+    </p>
+
+  </div>
+
+  <span class="arrow">
+    →
+  </span>
+
+</a>
+
+<style>
+
+.topic {
+  min-height: 300px;
+  padding: 25px;
+  border: 1px solid var(--border);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  transition:
+    background 180ms ease,
+    color 180ms ease;
+}
+
+h3 {
+  margin: 0 0 14px;
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 34px;
+  letter-spacing: -0.03em;
+}
+
+p {
+  margin: 0;
+  max-width: 350px;
+  color: var(--muted);
+}
+
+.arrow {
+  align-self: flex-end;
+  font-size: 22px;
+}
+
+.topic:hover {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.topic:hover p {
+  color: #c9c5bb;
+}
+
+</style>

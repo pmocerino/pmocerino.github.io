@@ -1,0 +1,120 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  category: string;
+  date: string;
+  href: string;
+}
+
+const {
+  title,
+  description,
+  category,
+  date,
+  href
+} = Astro.props;
+---
+
+<a class="article" href={href}>
+
+  <div class="meta">
+    <span>{category}</span>
+    <span>{date}</span>
+  </div>
+
+  <div class="content">
+
+    <h3>
+      {title}
+    </h3>
+
+    <p>
+      {description}
+    </p>
+
+  </div>
+
+  <div class="arrow">
+    ↗
+  </div>
+
+</a>
+
+<style>
+
+.article {
+  display: grid;
+
+  grid-template-columns:
+    180px
+    minmax(0, 1fr)
+    30px;
+
+  gap: 30px;
+
+  padding: 30px 0;
+
+  border-top: 1px solid var(--border);
+}
+
+.article:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+
+  font-size: 11px;
+
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+
+  color: var(--muted);
+}
+
+h3 {
+  margin: 0 0 10px;
+
+  font-family: Georgia, serif;
+
+  font-size: clamp(25px, 3vw, 40px);
+  font-weight: 400;
+
+  letter-spacing: -0.025em;
+}
+
+p {
+  margin: 0;
+
+  max-width: 700px;
+
+  color: var(--muted);
+}
+
+.arrow {
+  font-size: 22px;
+
+  transition: transform 150ms ease;
+}
+
+.article:hover .arrow {
+  transform: translate(3px, -3px);
+}
+
+@media (max-width: 700px) {
+
+  .article {
+    grid-template-columns: 1fr 25px;
+  }
+
+  .meta {
+    grid-column: 1 / -1;
+  }
+
+}
+
+</style>

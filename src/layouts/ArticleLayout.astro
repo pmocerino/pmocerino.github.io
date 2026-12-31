@@ -1,0 +1,271 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+
+const {
+  title,
+  description,
+  date,
+  category,
+  readingTime
+} = Astro.props;
+---
+
+<BaseLayout
+  title={`${title} — Pasquale`}
+  description={description}
+>
+
+  <article>
+
+    <header class="article-header container">
+
+      <div class="article-meta">
+
+        <span>{category}</span>
+
+        <span>
+          {date.toLocaleDateString("en", {
+            month: "long",
+            year: "numeric"
+          })}
+        </span>
+
+        {readingTime && (
+          <span>{readingTime}</span>
+        )}
+
+      </div>
+
+
+      <h1>
+        {title}
+      </h1>
+
+
+      <p class="description">
+        {description}
+      </p>
+
+    </header>
+
+
+    <div class="article-info container">
+
+      <span>Written by</span>
+
+      <strong>Pasquale</strong>
+
+    </div>
+
+
+    <div class="article-layout container">
+
+      <main class="article-content">
+
+        <slot />
+
+      </main>
+
+    </div>
+
+  </article>
+
+</BaseLayout>
+
+
+<style>
+
+.article-header {
+  padding: 100px 0 90px;
+}
+
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 25px;
+
+  margin-bottom: 40px;
+
+  font-size: 11px;
+
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+
+  color: var(--muted);
+}
+
+h1 {
+  max-width: 1100px;
+
+  margin: 0;
+
+  font-family: Georgia, serif;
+
+  font-size: clamp(60px, 9vw, 120px);
+  font-weight: 400;
+
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+}
+
+.description {
+  max-width: 720px;
+
+  margin: 50px 0 0;
+
+  font-size: 21px;
+  line-height: 1.5;
+
+  color: var(--muted);
+}
+
+
+/* INFO */
+
+.article-info {
+  display: grid;
+
+  grid-template-columns: 220px 1fr;
+
+  padding: 25px 0;
+
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+
+  font-size: 13px;
+}
+
+.article-info span {
+  color: var(--muted);
+}
+
+
+/* ARTICLE */
+
+.article-layout {
+  max-width: 800px;
+
+  padding-top: 90px;
+  padding-bottom: 140px;
+}
+
+.article-content {
+  width: 100%;
+}
+
+
+/* MARKDOWN */
+
+.article-content :global(p) {
+
+  margin: 0 0 25px;
+
+  font-family: Georgia, serif;
+
+  font-size: 20px;
+  line-height: 1.7;
+
+}
+
+.article-content :global(h2) {
+
+  margin: 80px 0 35px;
+
+  font-family: Georgia, serif;
+
+  font-size: clamp(38px, 5vw, 58px);
+  font-weight: 400;
+
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+
+}
+
+.article-content :global(h3) {
+
+  margin: 50px 0 20px;
+
+  font-family: Georgia, serif;
+
+  font-size: 30px;
+  font-weight: 400;
+
+}
+
+.article-content :global(ul),
+.article-content :global(ol) {
+
+  margin: 30px 0;
+
+  padding-left: 25px;
+
+}
+
+.article-content :global(li) {
+
+  margin-bottom: 12px;
+
+  font-family: Georgia, serif;
+
+  font-size: 19px;
+  line-height: 1.6;
+
+}
+
+.article-content :global(blockquote) {
+
+  margin: 55px 0;
+
+  padding-left: 30px;
+
+  border-left: 2px solid var(--text);
+
+  font-family: Georgia, serif;
+
+  font-size: 28px;
+
+  line-height: 1.45;
+
+}
+
+.article-content :global(strong) {
+  font-weight: 600;
+}
+
+.article-content :global(a) {
+
+  text-decoration: underline;
+
+  text-decoration-thickness: 1px;
+
+  text-underline-offset: 3px;
+
+}
+
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+
+  .article-header {
+    padding: 70px 0;
+  }
+
+  .article-info {
+    grid-template-columns: 1fr;
+
+    gap: 5px;
+  }
+
+  .article-layout {
+    padding-top: 60px;
+  }
+
+  .article-content :global(p) {
+    font-size: 18px;
+  }
+
+}
+
+</style>
