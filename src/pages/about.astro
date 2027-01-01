@@ -10,6 +10,15 @@ import { topics } from "../data/topics";
 
   <header class="hero container">
 
+    <a
+      href="/"
+      class="back-button"
+      aria-label="Back to homepage"
+      title="Back to homepage"
+    >
+      ←
+    </a>
+
     <span class="eyebrow">
       About
     </span>
@@ -137,7 +146,40 @@ import { topics } from "../data/topics";
 <style>
 
 .hero {
+  position: relative;
   padding: 110px 0 140px;
+}
+
+.back-button {
+  position: absolute;
+  top: 35px;
+  right: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--muted);
+  font-size: 30px;
+  line-height: 1;
+
+  text-decoration: none;
+
+  transition:
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.back-button:hover {
+  color: var(--text);
+  transform: translateX(-4px);
+}
+
+@media (max-width: 600px) {
+  .back-button {
+    top: 15px;
+    font-size: 26px;
+  }
 }
 
 .eyebrow,

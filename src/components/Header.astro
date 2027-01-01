@@ -1,5 +1,6 @@
 ---
 const links = [
+  { label: "Home", href: "/" },
   { label: "Writing", href: "/writing" },
   { label: "Research", href: "/research" },
   { label: "Projects", href: "/projects" },
@@ -7,73 +8,169 @@ const links = [
 ];
 ---
 
-<header class="header container">
+<header class="header-wrapper" id="site-header">
 
-  <a class="logo" href="/">
-    PM.
-  </a>
+  <div class="header container">
 
-  <nav>
-    {
-      links.map((link) => (
-        <a href={link.href}>
-          {link.label}
-        </a>
-      ))
-    }
-  </nav>
+    <a class="logo" href="/" aria-label="Pasquale Mocerino">
+      PM<span>.</span>
+    </a>
+
+    <nav aria-label="Main navigation">
+      {
+        links.map((link) => (
+          <a href={link.href}>
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+
+  </div>
 
 </header>
 
+<script>
+  const header = document.querySelector("#site-header");
+
+  if (header) {
+    const updateHeader = () => {
+      header.classList.toggle("scrolled", window.scrollY > 40);
+    };
+
+    window.addEventListener("scroll", updateHeader, { passive: true });
+    updateHeader();
+  }
+</script>
+
 <style>
+  /* Initial header */
 
-.header {
-  height: 90px;
+  .header-wrapper {
+    position: relative;
+    width: 100%;
+    z-index: 1000;
 
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+    background: transparent;
+    border-bottom: 1px solid var(--border);
 
-  border-bottom: 1px solid var(--border);
-}
-
-.logo {
-  font-family: Georgia, serif;
-  font-size: 32px;
-  font-weight: bold;
-}
-
-nav {
-  display: flex;
-  gap: 32px;
-}
-
-nav a {
-  font-size: 15px;
-  color: var(--muted);
-
-  transition: color 150ms ease;
-}
-
-nav a:hover {
-  color: var(--text);
-}
-
-@media (max-width: 600px) {
-
-  .header {
-    height: auto;
-    padding-block: 24px;
+    transition:
+      background 250ms ease,
+      border-color 250ms ease,
+      box-shadow 250ms ease;
   }
 
+  .header {
+    min-height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    transition: min-height 250ms ease;
+  }
+
+  /* Logo */
+
+  .logo {
+    color: var(--text);
+    font-family: Georgia, serif;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.07em;
+    text-decoration: none;
+  }
+
+  .logo span {
+    color: var(--accent);
+  }
+
+  /* Navigation */
+
   nav {
-    gap: 14px;
+    display: flex;
+    align-items: center;
+    gap: 34px;
   }
 
   nav a {
+    color: var(--muted);
     font-size: 13px;
+    text-decoration: none;
+    transition: color 180ms ease;
   }
 
-}
+  nav a:hover {
+    color: var(--text);
+  }
 
+  /* Scrolled header */
+
+  .header-wrapper.scrolled {
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    background: rgba(17, 19, 18, 0.96);
+    border-bottom-color: #292e2a;
+
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  }
+
+  .header-wrapper.scrolled .header {
+    min-height: 72px;
+  }
+
+  .header-wrapper.scrolled .logo {
+    color: #f0f1ed;
+  }
+
+  .header-wrapper.scrolled .logo span {
+    color: #a4b99e;
+  }
+
+  .header-wrapper.scrolled nav a {
+    color: #a0a69f;
+  }
+
+  .header-wrapper.scrolled nav a:hover {
+    color: #f0f1ed;
+  }
+
+  /* Responsive */
+
+  @media (max-width: 600px) {
+    .header {
+      min-height: 75px;
+      gap: 16px;
+    }
+
+    .logo {
+      font-size: 27px;
+    }
+
+    nav {
+      gap: 15px;
+    }
+
+    nav a {
+      font-size: 11px;
+    }
+
+    .header-wrapper.scrolled .header {
+      min-height: 65px;
+    }
+  }
+
+  /* Accessibility */
+
+  @media (prefers-reduced-motion: reduce) {
+    .header-wrapper,
+    .header,
+    .logo,
+    nav a {
+      transition: none;
+    }
+  }
 </style>

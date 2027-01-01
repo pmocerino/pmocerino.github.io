@@ -1,12 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 
-import Header from "../components/Header.astro";
 import Hero from "../components/Hero.astro";
 import SectionHeader from "../components/SectionHeader.astro";
 import ArticleCard from "../components/ArticleCard.astro";
 import ProjectCard from "../components/ProjectCard.astro";
-import Topic from "../components/Topic.astro";
 
 import { topics } from "../data/topics";
 import { getLatest, formatDate } from "../lib/content";
@@ -20,133 +18,124 @@ const projects = await getLatest("projects");
   title="Home"
   description="Independent writing, research and experiments on AI security, responsible AI and technology for social good."
 >
-  <Header />
+  <Hero />
 
-  <main>
-    <Hero />
+  <!-- Latest writing -->
+  {writing.length > 0 && (
+    <section class="content-section container">
+      <SectionHeader
+        title="Latest writing"
+        href="/writing"
+        linkText="All writing"
+      />
 
-    <!-- Latest writing -->
-    {writing.length > 0 && (
-      <section class="content-section container">
-        <SectionHeader
-          title="Latest writing"
-          href="/writing"
-          linkText="All writing"
-        />
+      <div class="articles-list">
+        {writing.slice(0, 3).map((article, index) => (
+          <div
+            class="reveal-item"
+            style={`--delay: ${index * 100}ms`}
+          >
+            <ArticleCard
+              category={article.data.category}
+              date={formatDate(article.data.date)}
+              title={article.data.title}
+              description={article.data.description}
+              href={`/writing/${article.id}/`}
+            />
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
 
-        <div class="articles-list">
-          {writing.slice(0, 3).map((article, index) => (
-            <div
-              class="reveal-item"
-              style={`--delay: ${index * 100}ms`}
-            >
-              <ArticleCard
-                category={article.data.category}
-                date={formatDate(article.data.date)}
-                title={article.data.title}
-                description={article.data.description}
-                href={`/writing/${article.id}/`}
-              />
+  <!-- Latest research -->
+  {research.length > 0 && (
+    <section class="content-section container">
+      <SectionHeader
+        title="Latest research"
+        href="/research"
+        linkText="All research"
+      />
+
+      <div class="articles-list">
+        {research.slice(0, 3).map((item, index) => (
+          <div
+            class="reveal-item"
+            style={`--delay: ${index * 100}ms`}
+          >
+            <ArticleCard
+              category={item.data.category}
+              date={formatDate(item.data.date)}
+              title={item.data.title}
+              description={item.data.description}
+              href={`/research/${item.id}/`}
+            />
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- Selected projects -->
+  {projects.length > 0 && (
+    <section class="content-section container">
+      <SectionHeader
+        title="Selected projects"
+        href="/projects"
+        linkText="All projects"
+      />
+
+      <div class="projects-grid">
+        {projects.slice(0, 4).map((project, index) => (
+          <div
+            class="project-wrapper reveal-item"
+            style={`--delay: ${index * 120}ms`}
+          >
+            <ProjectCard
+              title={project.data.title}
+              description={project.data.description}
+              category={project.data.category}
+              status={project.data.status}
+              href={`/projects/${project.id}/`}
+            />
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- Areas of interest -->
+  {topics.length > 0 && (
+    <section class="content-section container interests-section">
+
+      <SectionHeader title="Areas of interest" />
+
+      <div class="interests-grid">
+
+        {topics.map((topic, index) => (
+          <a
+            class="interest-item reveal-item"
+            style={`--delay: ${index * 80}ms`}
+          >
+
+            <span class="interest-number">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+
+            <div class="interest-content">
+              <h3>{topic.title}</h3>
+              <p>{topic.description}</p>
             </div>
-          ))}
-        </div>
-      </section>
-    )}
 
-    <!-- Latest research -->
-    {research.length > 0 && (
-      <section class="content-section container">
-        <SectionHeader
-          title="Latest research"
-          href="/research"
-          linkText="All research"
-        />
+            <span class="interest-arrow">↗</span>
 
-        <div class="articles-list">
-          {research.slice(0, 3).map((item, index) => (
-            <div
-              class="reveal-item"
-              style={`--delay: ${index * 100}ms`}
-            >
-              <ArticleCard
-                category={item.data.category}
-                date={formatDate(item.data.date)}
-                title={item.data.title}
-                description={item.data.description}
-                href={`/research/${item.id}/`}
-              />
-            </div>
-          ))}
-        </div>
-      </section>
-    )}
+          </a>
+        ))}
 
-    <!-- Selected projects -->
-    {projects.length > 0 && (
-      <section class="content-section container">
-        <SectionHeader
-          title="Selected projects"
-          href="/projects"
-          linkText="All projects"
-        />
+      </div>
 
-        <div class="projects-grid">
-          {projects.slice(0, 4).map((project, index) => (
-            <div
-              class="project-wrapper reveal-item"
-              style={`--delay: ${index * 120}ms`}
-            >
-              <ProjectCard
-                title={project.data.title}
-                description={project.data.description}
-                category={project.data.category}
-                status={project.data.status}
-                href={`/projects/${project.id}/`}
-              />
-            </div>
-          ))}
-        </div>
-      </section>
-    )}
-
-    <!-- Areas of interest -->
-    {topics.length > 0 && (
-      <section class="content-section container interests-section">
-
-        <SectionHeader title="Areas of interest" />
-
-        <div class="interests-grid">
-
-          {topics.map((topic, index) => (
-            <a
-              class="interest-item reveal-item"
-              style={`--delay: ${index * 80}ms`}
-            >
-
-              <span class="interest-number">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-
-              <div class="interest-content">
-                <h3>{topic.title}</h3>
-                <p>{topic.description}</p>
-              </div>
-
-              <span class="interest-arrow">↗</span>
-
-            </a>
-          ))}
-
-        </div>
-
-      </section>
-    )}
-  </main>
-
-  <footer class="site-footer container">
-    <p>Exploring safer, more useful AI.</p>
-    <a href="/about">About this work <span>→</span></a>
-  </footer>
+    </section>
+  )}
 </BaseLayout>
 
 <script>
@@ -310,35 +299,6 @@ const projects = await getLatest("projects");
     }
   }
 
-  .site-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    padding-top: 30px;
-    padding-bottom: 45px;
-    border-top: 1px solid var(--border);
-    color: var(--muted);
-    font-size: 13px;
-  }
-
-  .site-footer p {
-    margin: 0;
-  }
-
-  .site-footer a {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--text);
-    text-decoration: none;
-    transition: gap 180ms ease;
-  }
-
-  .site-footer a:hover {
-    gap: 15px;
-  }
-
   /* Scroll reveal */
 
   .scroll-animations-ready .content-section {
@@ -392,12 +352,6 @@ const projects = await getLatest("projects");
 
     .content-section:not(:first-child)::before {
       top: -45px;
-    }
-
-    .site-footer {
-      align-items: flex-start;
-      flex-direction: column;
-      padding-bottom: 35px;
     }
   }
 
